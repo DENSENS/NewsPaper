@@ -1,0 +1,32 @@
+{% extends 'flatpages/default.html' %}
+{% load static %}
+{% load censor %}
+
+{% block content %}
+<div class="container">
+
+  <!-- Форма поиска и кнопки -->
+  <form method="get" class="d-flex mb-4" style="gap:10px;">
+    {{ filter.form.as_p }}
+    <button type="submit" class="btn btn-primary">Искать</button>
+    <!-- Кнопка "Назад" -->
+    <a href="/news/" class="btn btn-secondary">Назад</a>
+  </form>
+
+  {% if request.GET %}
+    <h2>Результаты поиска</h2>
+    <ul>
+      {% for news in filter.qs %}
+        <li>
+          <a href="/news/{{ news.id }}/">{{ news.title|censor }}</a>
+          <br>
+          <small>Дата: {{ news.created_at|date:"d.m.Y" }}</small>
+        </li>
+      {% empty %}
+        <li>Нет совпадений</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+</div>
+{% endblock %}

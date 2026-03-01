@@ -1,0 +1,12 @@
+{% extends "default.html" %}
+
+{% block title %}{{ view.object.pk|default:"Создать новость" }}{% endblock %}
+
+{% block content %}
+<h2>{% if view.object.pk %}Редактировать{% else %}Создать{% endif %} новость</h2>
+<form method="post">{% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Сохранить</button>
+</form>
+<a href="{% url 'news_list' %}">К списку новостей</a>
+{% endblock %}

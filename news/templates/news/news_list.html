@@ -1,10 +1,9 @@
-
-{% extends "default.html" %}
+{% extends 'flatpages/default.html' %}
 {% load censor %}
 {% block title %}Все новости{% endblock %}
 
 {% block content %}
-<h2>Все новости (всего: {{ news_list|length }})</h2>
+<h2>Все новости (всего: {{ page_obj.paginator.count }})</h2>
 <table class="table table-striped">
     <thead>
         <tr>
@@ -14,15 +13,38 @@
         </tr>
     </thead>
     <tbody>
-        {% for news in news_list %}
+        {% for news in page_obj.object_list %}
         <tr>
             <td><a href="/news/{{ news.id }}/">{{ news.title|censor }}</a></td>
             <td>{{ news.created_at|date:"d.m.Y" }}</td>
-            <td>{{ news.text|truncatewords:20|censor}}</td>
+            <td>{{ news.text|truncatewords:20|censor }}</td>
         </tr>
         {% empty %}
         <tr><td colspan="3">Нет новостей</td></tr>
         {% endfor %}
     </tbody>
 </table>
+<!-- постраничная навигация -->
+<div class="pagination">
+  {% if page_obj.has_previous %}
+    <a class="btn btn-outline-primary" href="?page=1">&laquo; Первая</a>
+    <a class="btn btn-outline-primary" href="?page={{ page_obj.previous_page_number }}">Предыдущая</a>
+  {% endif %}
+
+  {% for num in page_obj.paginator.page_range %}
+    {% if page_obj.number == num %}
+      <span class="btn btn-primary active">{{ num }}</span>
+    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+      <a class="btn btn-outline-primary" href="?page={{ num }}">{{ num }}</a>
+    {% endif %}
+  {% endfor %}
+
+  {% if page_obj.has_next %}
+    <a class="btn btn-outline-primary" href="?page={{ page_obj.next_page_number }}">Следующая</a>
+    <a class="btn btn-outline-primary" href="?page={{ page_obj.paginator.num_pages }}">Последняя &raquo;</a>
+  {% endif %}
+</div>
+<!-- кнопка перехода на страницу поиска -->
+  <a href="/news/search/" class="btn btn-success">Перейти к поиску</a>
+</div>
 {% endblock %}
